@@ -4,6 +4,7 @@ using System.Windows.Controls;
 
 static class Program
 {
+    /// <summary>Проверяет расчёт выплат, декораторы и действия в форме.</summary>
     [STAThread]
     static void Main()
     {
@@ -12,12 +13,16 @@ static class Program
         Console.WriteLine("Все проверки пройдены");
     }
 
+    /// <summary>Прерывает проверку при нарушении ожидаемого условия.</summary>
+    /// <param name="ok">Результат сравнения.</param>
+    /// <param name="name">Название проверки.</param>
     static void Check(bool ok, string name)
     {
         if (!ok) throw new Exception(name);
         Console.WriteLine("OK  " + name);
     }
 
+    /// <summary>Имитирует ввод и смену сотрудника в окне WPF.</summary>
     static void TestWindow()
     {
         var window = new StaffWindow();
@@ -37,6 +42,9 @@ static class Program
         Click("AddButton");
         Control<CheckBox>("EnglishBox").IsChecked = true;
         Control<CheckBox>("DegreeBox").IsChecked = true;
+        Control<TextBox>("Year").Text = "9999";
+        Click("SaveButton");
+        Check(!((StaffCard)staff.SelectedItem).HasDegree, "Отказ при будущем годе защиты");
         Control<TextBox>("Year").Text = "2022";
         Click("SaveButton");
         bank.SelectedIndex = 1;
@@ -48,9 +56,12 @@ static class Program
         staff.SelectedIndex = 0;
         Check(bank.SelectedIndex == 1 && Control<TextBlock>("Info").Text == first.GetInfo() &&
               Control<TextBox>("Year").Text == "2022", "Возврат к первому сотруднику");
+        bank.SelectedIndex = 0;
+        Check(first.Payment == 99000m, "Возврат к Сбербанку через форму");
         window.Close();
     }
 
+    /// <summary>Проверяет сочетания квалификаций и замену банка во время работы.</summary>
     static void TestEmployees()
     {
         var card = new StaffCard("Анна", new Engineer(), 100000m);

@@ -8,12 +8,17 @@ public partial class StaffWindow : Window
 {
     private static readonly CultureInfo Russian = CultureInfo.GetCultureInfo("ru-RU");
 
+    /// <summary>Загружает список банков и ограничивает дату выдачи сертификата.</summary>
     public StaffWindow()
     {
         InitializeComponent();
+        Bank.ItemsSource = new ISalaryService[] { new Sberbank(), new Gazprombank() };
         Issued.DisplayDateEnd = DateTime.Today;
     }
 
+    /// <summary>Проверяет имя и оклад перед добавлением сотрудника.</summary>
+    /// <param name="sender">Элемент, вызвавший событие.</param>
+    /// <param name="e">Данные события.</param>
     private void Add(object sender, RoutedEventArgs e)
     {
         string name = FullName.Text.Trim();
@@ -37,13 +42,16 @@ public partial class StaffWindow : Window
             1 => new Researcher(),
             _ => new Assistant()
         };
-        var card = new StaffCard(name, position, salary);
+        var card = new StaffCard(name, position, salary) { Bank = (ISalaryService)Bank.Items[0] };
         Staff.Items.Add(card);
         Staff.SelectedItem = card;
         Staff.ScrollIntoView(card);
         FullName.Clear();
     }
 
+    /// <summary>Восстанавливает квалификации и банк выбранного сотрудника.</summary>
+    /// <param name="sender">Элемент, вызвавший событие.</param>
+    /// <param name="e">Данные события.</param>
     private void SelectStaff(object sender, SelectionChangedEventArgs e)
     {
         if (Staff.SelectedItem is not StaffCard card) return;
@@ -57,11 +65,14 @@ public partial class StaffWindow : Window
         Topic.Text = card.Topic;
         Year.Text = card.Year?.ToString() ?? "";
         Info.Text = card.GetInfo();
-        Bank.SelectedIndex = card.Bank is Sberbank ? 0 : 1;
+        Bank.SelectedItem = card.Bank;
         ShowPayment(card);
         Status.Text = "Подробности квалификации необязательны. Сохраните изменения перед выбором другого сотрудника.";
     }
 
+    /// <summary>Проверяет реквизиты и обновляет описание сотрудника.</summary>
+    /// <param name="sender">Элемент, вызвавший событие.</param>
+    /// <param name="e">Данные события.</param>
     private void Save(object sender, RoutedEventArgs e)
     {
         if (Staff.SelectedItem is not StaffCard card) return;
@@ -70,6 +81,12 @@ public partial class StaffWindow : Window
         if (english && Issued.SelectedDate.HasValue && string.IsNullOrWhiteSpace(Certificate.Text))
         {
             Status.Text = "Укажите название сертификата или очистите дату выдачи.";
+            return;
+        }
+
+        if (english && Issued.SelectedDate > DateTime.Today)
+        {
+            Status.Text = "Дата выдачи не может быть в будущем.";
             return;
         }
 
@@ -95,13 +112,19 @@ public partial class StaffWindow : Window
         Status.Text = "Квалификация сохранена до закрытия программы.";
     }
 
+    /// <summary>Меняет стратегию выплаты для выбранного сотрудника.</summary>
+    /// <param name="sender">Элемент, вызвавший событие.</param>
+    /// <param name="e">Данные события.</param>
     private void ChangeBank(object sender, SelectionChangedEventArgs e)
     {
         if (Staff.SelectedItem is not StaffCard card) return;
-        card.Bank = Bank.SelectedIndex == 0 ? new Sberbank() : new Gazprombank();
+        if (Bank.SelectedItem is not ISalaryService service) return;
+        card.Bank = service;
         ShowPayment(card);
     }
 
+    /// <summary>Выводит комиссию и сумму к зачислению с точностью до копейки.</summary>
+    /// <param name="card">Карточка выбранного сотрудника.</param>
     private void ShowPayment(StaffCard card)
     {
         decimal payment = card.Payment;

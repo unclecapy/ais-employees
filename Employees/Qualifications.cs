@@ -2,12 +2,16 @@ namespace Employees;
 
 public abstract class EmployeeDecorator(Employee employee) : Employee
 {
+    /// <summary>Получает описание сотрудника от вложенного объекта.</summary>
+    /// <returns>Описание с учётом вложенных характеристик.</returns>
     public override string GetInfo() => employee.GetInfo();
 }
 
 public class English(Employee employee, string certificate = "", DateTime? date = null)
     : EmployeeDecorator(employee)
 {
+    /// <summary>Дополняет описание уровнем английского и сведениями о сертификате.</summary>
+    /// <returns>Описание с учётом вложенных характеристик.</returns>
     public override string GetInfo()
     {
         string info = base.GetInfo() + "\nАнглийский — Intermediate";
@@ -20,6 +24,8 @@ public class English(Employee employee, string certificate = "", DateTime? date 
 public class Degree(Employee employee, string field = "", string topic = "", int? year = null)
     : EmployeeDecorator(employee)
 {
+    /// <summary>Добавляет учёную степень и указанные сведения о защите.</summary>
+    /// <returns>Описание с учётом вложенных характеристик.</returns>
     public override string GetInfo()
     {
         string info = base.GetInfo() + "\nУчёная степень";
