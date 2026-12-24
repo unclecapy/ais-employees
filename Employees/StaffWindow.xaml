@@ -1,0 +1,106 @@
+<Window x:Class="Employees.StaffWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="Сотрудники лаборатории" Width="920" Height="670" MinWidth="740" MinHeight="510"
+    WindowStartupLocation="CenterScreen" FontFamily="Segoe UI" FontSize="14"
+    Background="#EFF3F7" Foreground="#162D46" Language="ru-RU">
+    <Window.Resources>
+        <Style TargetType="TextBox">
+            <Setter Property="Padding" Value="6,4"/>
+            <Setter Property="Margin" Value="0,3,0,8"/>
+        </Style>
+        <Style TargetType="ComboBox">
+            <Setter Property="Padding" Value="6,5"/>
+            <Setter Property="Margin" Value="0,3,0,10"/>
+        </Style>
+        <Style TargetType="Button">
+            <Setter Property="Background" Value="#09665D"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="12,8"/>
+        </Style>
+        <Style TargetType="CheckBox">
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="0,8"/>
+        </Style>
+    </Window.Resources>
+    <DockPanel Margin="20">
+        <TextBlock DockPanel.Dock="Top" Text="Сотрудники лаборатории" FontSize="25"
+                   FontWeight="SemiBold" Margin="0,0,0,14"/>
+        <TextBlock DockPanel.Dock="Bottom" x:Name="Status" Margin="0,10,0,0" TextWrapping="Wrap"
+                   Text="Добавьте сотрудника. Данные хранятся до закрытия окна."/>
+        <Border DockPanel.Dock="Left" Background="White" Width="280" Padding="16" CornerRadius="8" Margin="0,0,14,0">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top">
+                    <TextBlock Text="Имя и фамилия"/>
+                    <TextBox x:Name="FullName" MaxLength="80"/>
+                    <TextBlock Text="Должность"/>
+                    <ComboBox x:Name="Position" SelectedIndex="0">
+                        <ComboBoxItem Content="Инженер"/>
+                        <ComboBoxItem Content="Научный сотрудник"/>
+                        <ComboBoxItem Content="Лаборант"/>
+                    </ComboBox>
+                    <TextBlock Text="Оклад, ₽"/>
+                    <TextBox x:Name="Salary" Text="100000"/>
+                    <Button x:Name="AddButton" Content="Добавить сотрудника" Click="Add"/>
+                    <TextBlock Text="Список сотрудников" FontWeight="SemiBold" Margin="0,18,0,8"/>
+                </StackPanel>
+                <ListBox x:Name="Staff" DisplayMemberPath="Name" SelectionChanged="SelectStaff"
+                         BorderBrush="#D6DEE8" ScrollViewer.HorizontalScrollBarVisibility="Auto">
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem">
+                            <Setter Property="Padding" Value="8,6"/>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                </ListBox>
+            </DockPanel>
+        </Border>
+        <Border Background="White" Padding="16" CornerRadius="8">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel x:Name="Details" IsEnabled="False" Margin="0,0,6,0">
+                    <TextBlock x:Name="Heading" Text="Карточка сотрудника" FontSize="19" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                    <CheckBox x:Name="EnglishBox" Content="Английский — Intermediate"/>
+                    <Grid IsEnabled="{Binding IsChecked, ElementName=EnglishBox}">
+                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="155"/></Grid.ColumnDefinitions>
+                        <StackPanel Margin="0,0,10,0">
+                            <TextBlock Text="Сертификат"/>
+                            <TextBox x:Name="Certificate"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Text="Дата выдачи"/>
+                            <DatePicker x:Name="Issued" Margin="0,3,0,0" Padding="2"/>
+                        </StackPanel>
+                    </Grid>
+                    <CheckBox x:Name="DegreeBox" Content="Учёная степень"/>
+                    <StackPanel IsEnabled="{Binding IsChecked, ElementName=DegreeBox}">
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Right" Width="120" Margin="10,0,0,0">
+                                <TextBlock Text="Год защиты"/>
+                                <TextBox x:Name="Year" MaxLength="4"/>
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock Text="Область наук"/>
+                                <TextBox x:Name="Field"/>
+                            </StackPanel>
+                        </DockPanel>
+                        <TextBlock Text="Тема диссертации"/>
+                        <TextBox x:Name="Topic"/>
+                    </StackPanel>
+                    <Button x:Name="SaveButton" Content="Сохранить квалификацию" Click="Save"/>
+                    <TextBlock x:Name="Info" TextWrapping="Wrap" Margin="0,10" LineHeight="21"/>
+                    <TextBlock Text="Банк для выплаты зарплаты"/>
+                    <ComboBox x:Name="Bank" SelectionChanged="ChangeBank">
+                        <ComboBoxItem Content="Сбербанк   ·   1 %"/>
+                        <ComboBoxItem Content="Газпромбанк   ·   1,5 %"/>
+                    </ComboBox>
+                    <Border Background="#E4F3EE" Padding="12" CornerRadius="6">
+                        <StackPanel>
+                            <TextBlock x:Name="Breakdown" TextWrapping="Wrap"/>
+                            <TextBlock x:Name="Payment" Foreground="#095C55" FontSize="19" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+    </DockPanel>
+</Window>
