@@ -8,7 +8,7 @@ public partial class StaffWindow : Window
 {
     private static readonly CultureInfo Russian = CultureInfo.GetCultureInfo("ru-RU");
 
-    /// <summary>Загружает список банков и ограничивает дату выдачи сертификата.</summary>
+    /// <summary>Загружает список банков и ограничивает дату выдачи сертификата</summary>
     public StaffWindow()
     {
         InitializeComponent();
@@ -16,9 +16,9 @@ public partial class StaffWindow : Window
         Issued.DisplayDateEnd = DateTime.Today;
     }
 
-    /// <summary>Проверяет имя и оклад перед добавлением сотрудника.</summary>
-    /// <param name="sender">Элемент, вызвавший событие.</param>
-    /// <param name="e">Данные события.</param>
+    /// <summary>Проверяет имя и оклад перед добавлением сотрудника</summary>
+    /// <param name="sender">Элемент, вызвавший событие</param>
+    /// <param name="e">Данные события</param>
     private void Add(object sender, RoutedEventArgs e)
     {
         string name = FullName.Text.Trim();
@@ -49,9 +49,9 @@ public partial class StaffWindow : Window
         FullName.Clear();
     }
 
-    /// <summary>Восстанавливает квалификации и банк выбранного сотрудника.</summary>
-    /// <param name="sender">Элемент, вызвавший событие.</param>
-    /// <param name="e">Данные события.</param>
+    /// <summary>Восстанавливает квалификации и банк выбранного сотрудника</summary>
+    /// <param name="sender">Элемент, вызвавший событие</param>
+    /// <param name="e">Данные события</param>
     private void SelectStaff(object sender, SelectionChangedEventArgs e)
     {
         if (Staff.SelectedItem is not StaffCard card) return;
@@ -70,9 +70,9 @@ public partial class StaffWindow : Window
         Status.Text = "Подробности квалификации необязательны. Сохраните изменения перед выбором другого сотрудника.";
     }
 
-    /// <summary>Проверяет реквизиты и обновляет описание сотрудника.</summary>
-    /// <param name="sender">Элемент, вызвавший событие.</param>
-    /// <param name="e">Данные события.</param>
+    /// <summary>Проверяет реквизиты и обновляет описание сотрудника</summary>
+    /// <param name="sender">Элемент, вызвавший событие</param>
+    /// <param name="e">Данные события</param>
     private void Save(object sender, RoutedEventArgs e)
     {
         if (Staff.SelectedItem is not StaffCard card) return;
@@ -112,9 +112,9 @@ public partial class StaffWindow : Window
         Status.Text = "Квалификация сохранена до закрытия программы.";
     }
 
-    /// <summary>Меняет стратегию выплаты для выбранного сотрудника.</summary>
-    /// <param name="sender">Элемент, вызвавший событие.</param>
-    /// <param name="e">Данные события.</param>
+    /// <summary>Меняет стратегию выплаты для выбранного сотрудника</summary>
+    /// <param name="sender">Элемент, вызвавший событие</param>
+    /// <param name="e">Данные события</param>
     private void ChangeBank(object sender, SelectionChangedEventArgs e)
     {
         if (Staff.SelectedItem is not StaffCard card) return;
@@ -123,8 +123,8 @@ public partial class StaffWindow : Window
         ShowPayment(card);
     }
 
-    /// <summary>Выводит комиссию и сумму к зачислению с точностью до копейки.</summary>
-    /// <param name="card">Карточка выбранного сотрудника.</param>
+    /// <summary>Выводит комиссию и сумму к зачислению с точностью до копейки</summary>
+    /// <param name="card">Карточка выбранного сотрудника</param>
     private void ShowPayment(StaffCard card)
     {
         decimal payment = card.Payment;

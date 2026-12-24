@@ -4,7 +4,7 @@ using System.Windows.Controls;
 
 static class Program
 {
-    /// <summary>Проверяет расчёт выплат, декораторы и действия в форме.</summary>
+    /// <summary>Проверяет расчёт выплат, декораторы и действия в форме</summary>
     [STAThread]
     static void Main()
     {
@@ -13,16 +13,16 @@ static class Program
         Console.WriteLine("Все проверки пройдены");
     }
 
-    /// <summary>Прерывает проверку при нарушении ожидаемого условия.</summary>
-    /// <param name="ok">Результат сравнения.</param>
-    /// <param name="name">Название проверки.</param>
+    /// <summary>Прерывает проверку при нарушении ожидаемого условия</summary>
+    /// <param name="ok">Результат сравнения</param>
+    /// <param name="name">Название проверки</param>
     static void Check(bool ok, string name)
     {
         if (!ok) throw new Exception(name);
         Console.WriteLine("OK  " + name);
     }
 
-    /// <summary>Имитирует ввод и смену сотрудника в окне WPF.</summary>
+    /// <summary>Имитирует ввод и смену сотрудника в окне WPF</summary>
     static void TestWindow()
     {
         var window = new StaffWindow();
@@ -61,7 +61,7 @@ static class Program
         window.Close();
     }
 
-    /// <summary>Проверяет сочетания квалификаций и замену банка во время работы.</summary>
+    /// <summary>Проверяет сочетания квалификаций и замену банка во время работы</summary>
     static void TestEmployees()
     {
         var card = new StaffCard("Анна", new Engineer(), 100000m);
