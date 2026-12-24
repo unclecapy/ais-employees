@@ -15,6 +15,8 @@ public class StaffCard(string name, Employee position, decimal salary)
     public string Topic { get; set; } = "";
     public int? Year { get; set; }
 
+    /// <summary>Собирает цепочку декораторов для текущего набора характеристик.</summary>
+    /// <returns>Должность и сведения о выбранных квалификациях.</returns>
     public string GetInfo()
     {
         // Начинаем с исходной должности, чтобы при повторном сохранении
