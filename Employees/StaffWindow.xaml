@@ -59,34 +59,59 @@
             <ScrollViewer VerticalScrollBarVisibility="Auto">
                 <StackPanel x:Name="Details" IsEnabled="False" Margin="0,0,6,0">
                     <TextBlock x:Name="Heading" Text="Карточка сотрудника" FontSize="19" FontWeight="SemiBold" TextWrapping="Wrap"/>
-                    <CheckBox x:Name="EnglishBox" Content="Английский — Intermediate"/>
-                    <Grid IsEnabled="{Binding IsChecked, ElementName=EnglishBox}">
-                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="155"/></Grid.ColumnDefinitions>
-                        <StackPanel Margin="0,0,10,0">
-                            <TextBlock Text="Сертификат"/>
-                            <TextBox x:Name="Certificate"/>
-                        </StackPanel>
-                        <StackPanel Grid.Column="1">
-                            <TextBlock Text="Дата выдачи"/>
-                            <DatePicker x:Name="Issued" Margin="0,3,0,0" Padding="2"/>
-                        </StackPanel>
-                    </Grid>
-                    <CheckBox x:Name="DegreeBox" Content="Учёная степень"/>
-                    <StackPanel IsEnabled="{Binding IsChecked, ElementName=DegreeBox}">
-                        <DockPanel>
-                            <StackPanel DockPanel.Dock="Right" Width="120" Margin="10,0,0,0">
-                                <TextBlock Text="Год защиты"/>
-                                <TextBox x:Name="Year" MaxLength="4"/>
-                            </StackPanel>
+                    <TabControl Margin="0,12,0,0" Padding="10" BorderBrush="#D6DEE8">
+                        <TabItem Header="Сертификаты" Padding="10,6">
                             <StackPanel>
+                                <CheckBox x:Name="EnglishBox" Content="Английский — Intermediate" Click="ChangeEnglish"/>
+                                <ListBox x:Name="Certificates" DisplayMemberPath="Description" Height="78"
+                                         SelectionChanged="SelectCertificate" BorderBrush="#D6DEE8"/>
+                                <Grid Margin="0,8,0,0">
+                                    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="145"/></Grid.ColumnDefinitions>
+                                    <StackPanel Margin="0,0,10,0">
+                                        <TextBlock Text="Сертификат"/>
+                                        <TextBox x:Name="Certificate"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Text="Дата выдачи"/>
+                                        <DatePicker x:Name="Issued" Margin="0,3,0,0" Padding="2"/>
+                                    </StackPanel>
+                                </Grid>
+                                <WrapPanel>
+                                    <Button x:Name="SaveCertificate" Content="Добавить" Click="SaveCertificateClick"/>
+                                    <Button Content="Новый" Click="NewCertificate" Margin="6,0" Background="#365570"/>
+                                    <Button x:Name="RemoveCertificate" Content="Удалить" Click="DeleteCertificate" Background="#903B45"/>
+                                </WrapPanel>
+                            </StackPanel>
+                        </TabItem>
+                        <TabItem Header="Учёные степени" Padding="10,6">
+                            <StackPanel>
+                                <ListBox x:Name="Degrees" DisplayMemberPath="Description" Height="72"
+                                         SelectionChanged="SelectDegree" BorderBrush="#D6DEE8"/>
+                                <DockPanel Margin="0,8,0,0">
+                                    <StackPanel DockPanel.Dock="Right" Width="105" Margin="10,0,0,0">
+                                        <TextBlock Text="Год защиты"/>
+                                        <TextBox x:Name="Year" MaxLength="4"/>
+                                    </StackPanel>
+                                    <StackPanel>
+                                        <TextBlock Text="Степень"/>
+                                        <ComboBox x:Name="DegreeTitle" IsEditable="True">
+                                            <ComboBoxItem Content="Кандидат наук"/>
+                                            <ComboBoxItem Content="Доктор наук"/>
+                                        </ComboBox>
+                                    </StackPanel>
+                                </DockPanel>
                                 <TextBlock Text="Область наук"/>
                                 <TextBox x:Name="Field"/>
+                                <TextBlock Text="Тема диссертации"/>
+                                <TextBox x:Name="Topic"/>
+                                <WrapPanel>
+                                    <Button x:Name="SaveDegree" Content="Добавить" Click="SaveDegreeClick"/>
+                                    <Button Content="Новая" Click="NewDegree" Margin="6,0" Background="#365570"/>
+                                    <Button x:Name="RemoveDegree" Content="Удалить" Click="DeleteDegree" Background="#903B45"/>
+                                </WrapPanel>
                             </StackPanel>
-                        </DockPanel>
-                        <TextBlock Text="Тема диссертации"/>
-                        <TextBox x:Name="Topic"/>
-                    </StackPanel>
-                    <Button x:Name="SaveButton" Content="Сохранить квалификацию" Click="Save"/>
+                        </TabItem>
+                    </TabControl>
                     <TextBlock x:Name="Info" TextWrapping="Wrap" Margin="0,10" LineHeight="21"/>
                     <TextBlock Text="Банк для выплаты зарплаты"/>
                     <ComboBox x:Name="Bank" DisplayMemberPath="Title" SelectionChanged="ChangeBank"/>

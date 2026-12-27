@@ -40,22 +40,53 @@ static class Program
         Check(staff.Items.Count == 0, "Отрицательный оклад отклонён");
         salary.Text = "100000,00";
         Click("AddButton");
-        Control<CheckBox>("EnglishBox").IsChecked = true;
-        Control<CheckBox>("DegreeBox").IsChecked = true;
-        Control<TextBox>("Year").Text = "9999";
-        Click("SaveButton");
-        Check(!((StaffCard)staff.SelectedItem).HasDegree, "Отказ при будущем годе защиты");
-        Control<TextBox>("Year").Text = "2022";
-        Click("SaveButton");
-        bank.SelectedIndex = 1;
+        var certificates = Control<ListBox>("Certificates");
+        var degrees = Control<ListBox>("Degrees");
         var first = (StaffCard)staff.SelectedItem;
-        Check(first.Payment == 98500m && first.HasEnglish && first.Year == 2022, "Сохранение карточки и смена банка");
+        Control<TextBox>("Year").Text = "9999";
+        Click("SaveDegree");
+        Check(first.Degrees.Count == 0, "Отказ при будущем годе защиты");
+        Control<TextBox>("Year").Text = "2022";
+        Control<ComboBox>("DegreeTitle").Text = "Кандидат наук";
+        Click("SaveDegree");
+        Control<ComboBox>("DegreeTitle").Text = "Доктор наук";
+        Control<TextBox>("Year").Text = "2025";
+        Click("SaveDegree");
+        Check(first.Degrees.Count == 2 && first.GetInfo().Contains("2022") &&
+              first.GetInfo().Contains("2025"), "Две степени с разными годами защиты");
+        Control<TextBox>("Certificate").Text = "B1";
+        Control<DatePicker>("Issued").SelectedDate = new DateTime(2022, 1, 1);
+        Click("SaveCertificate");
+        Control<TextBox>("Certificate").Text = "IELTS";
+        Click("SaveCertificate");
+        Check(first.Certificates.Count == 2 && first.GetInfo().Contains("B1 от 01.01.2022") &&
+              first.GetInfo().Contains("IELTS"), "Два сертификата на одной карточке");
+        Control<TextBox>("Certificate").Text = "IELTS";
+        Click("SaveCertificate");
+        Check(first.Certificates.Count == 2, "Защита от одинаковых записей");
+        bank.SelectedIndex = 1;
+        Check(first.Payment == 98500m && first.HasEnglish, "Сохранение карточки и смена банка");
         name.Text = "Иван";
         Click("AddButton");
-        Check(bank.SelectedIndex == 0 && Control<TextBox>("Year").Text == "", "Независимая вторая карточка");
+        Check(bank.SelectedIndex == 0 && degrees.Items.Count == 0 && certificates.Items.Count == 0,
+              "Независимая вторая карточка");
         staff.SelectedIndex = 0;
         Check(bank.SelectedIndex == 1 && Control<TextBlock>("Info").Text == first.GetInfo() &&
-              Control<TextBox>("Year").Text == "2022", "Возврат к первому сотруднику");
+              degrees.Items.Count == 2 && certificates.Items.Count == 2, "Возврат к первому сотруднику");
+        certificates.SelectedIndex = 0;
+        Control<TextBox>("Certificate").Text = "PET";
+        Click("SaveCertificate");
+        degrees.SelectedIndex = 1;
+        Control<TextBox>("Topic").Text = "Акустика";
+        Click("SaveDegree");
+        Check(first.Certificates.Count == 2 && first.Certificates[0].Title == "PET" &&
+              first.Degrees.Count == 2 && first.Degrees[1].Topic == "Акустика", "Редактирование отдельных записей");
+        certificates.SelectedIndex = 0;
+        Click("RemoveCertificate");
+        degrees.SelectedIndex = 1;
+        Click("RemoveDegree");
+        Check(first.Certificates.Single().Title == "IELTS" && first.Degrees.Single().Year == 2022,
+              "Удаление только выбранных записей");
         bank.SelectedIndex = 0;
         Check(first.Payment == 99000m, "Возврат к Сбербанку через форму");
         window.Close();
@@ -68,18 +99,16 @@ static class Program
         Check(card.GetInfo() == "Инженер", "Должность без дополнительных характеристик");
 
         card.HasEnglish = true;
-        card.Certificate = "B1";
-        card.CertificateDate = new DateTime(2024, 5, 12);
+        Check(card.GetInfo().Contains("Intermediate"), "Английский без сертификата");
+        card.Certificates.Add(new CertificateInfo("B1", new DateTime(2024, 5, 12)));
         string english = card.GetInfo();
         Check(english.Contains("Intermediate") && english.Contains("B1 от 12.05.2024"), "Сертификат");
 
-        card.HasDegree = true;
-        card.Field = "Физика";
-        card.Topic = "Оптика";
-        card.Year = 2023;
+        card.Degrees.Add(new DegreeInfo("Кандидат наук", "Физика", "Оптика", 2023));
         string both = card.GetInfo();
         Check(both.StartsWith(english) && both.Contains("Физика, «Оптика», 2023 г.") &&
               both == card.GetInfo(), "Два декоратора без повторов");
+        card.Certificates.Clear();
         card.HasEnglish = false;
         Check(!card.GetInfo().Contains("Intermediate") && card.GetInfo().Contains("Физика"),
               "Снятие одной характеристики");

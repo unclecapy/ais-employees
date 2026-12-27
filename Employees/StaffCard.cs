@@ -1,4 +1,20 @@
+using System.Collections.ObjectModel;
+
 namespace Employees;
+
+public record CertificateInfo(string Title, DateTime? Issued)
+{
+    public string Description => Issued.HasValue ? $"{Title} от {Issued:dd.MM.yyyy}" : Title;
+}
+
+public record DegreeInfo(string Title, string Field, string Topic, int? Year)
+{
+    public string Description => string.Join(", ", new[]
+    {
+        Title == "" ? "Учёная степень" : Title, Field, Topic == "" ? "" : $"«{Topic}»",
+        Year.HasValue ? $"{Year} г." : ""
+    }.Where(value => value != ""));
+}
 
 public class StaffCard(string name, Employee position, decimal salary)
 {
@@ -8,22 +24,18 @@ public class StaffCard(string name, Employee position, decimal salary)
     public decimal Payment => Bank.Calculate(Salary);
 
     public bool HasEnglish { get; set; }
-    public string Certificate { get; set; } = "";
-    public DateTime? CertificateDate { get; set; }
-    public bool HasDegree { get; set; }
-    public string Field { get; set; } = "";
-    public string Topic { get; set; } = "";
-    public int? Year { get; set; }
+    public ObservableCollection<CertificateInfo> Certificates { get; } = new();
+    public ObservableCollection<DegreeInfo> Degrees { get; } = new();
 
-    /// <summary>Собирает цепочку декораторов для текущего набора характеристик</summary>
-    /// <returns>Должность и сведения о выбранных квалификациях</returns>
+    /// <summary>Собирает цепочку декораторов заново из текущих квалификаций сотрудника</summary>
+    /// <returns>Должность, сведения о языке, сертификатах и учёных степенях</returns>
     public string GetInfo()
     {
-        // Начинаем с исходной должности, чтобы при повторном сохранении
-        // одна и та же характеристика не добавлялась дважды.
         Employee employee = position;
-        if (HasEnglish) employee = new English(employee, Certificate, CertificateDate);
-        if (HasDegree) employee = new Degree(employee, Field, Topic, Year);
+        if (HasEnglish || Certificates.Count > 0)
+            employee = new English(employee, Certificates);
+        foreach (var degree in Degrees)
+            employee = new Degree(employee, degree);
         return employee.GetInfo();
     }
 }
